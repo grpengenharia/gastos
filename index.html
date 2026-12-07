@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6b4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Gastos da casa</title>
+<style>
+:root{--bg:#f2f5f3;--card:#fff;--ink:#14201b;--mut:#5f6f68;--line:#dce4e0;--pri:#0f6b4f;--priBg:#e2f1eb;--bad:#b4232a;--badBg:#fdecec;--warn:#8a5a00;--warnBg:#fff3d6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Roboto,'Segoe UI',Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:10px 14px calc(10px);display:flex;align-items:center;gap:10px}
+header b{font-size:18px;flex:1}header .who{font-size:14px;background:#ffffff26;border-radius:99px;padding:4px 12px;border:0;color:#fff;font-weight:600}
+main{max-width:640px;margin:0 auto;padding:12px 12px 96px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;text-align:center;padding:8px 4px 10px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600}nav.tabs a span{display:block;font-size:22px;line-height:1.2;position:relative}nav.tabs a.on{color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h1{font-size:20px;margin:4px 0 10px}h2{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin:10px 0 4px}
+input,select,textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0;border-color:var(--pri)}
+.valor{font-size:34px;font-weight:800;text-align:center;letter-spacing:.5px;min-height:64px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 14px;font:inherit;font-size:15px;color:var(--ink);min-height:44px;cursor:pointer}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;min-height:46px;font-weight:600}
+.btn-p{background:var(--pri);border-color:var(--pri);color:#fff}.btn-big{width:100%;font-size:18px;min-height:56px}
+.btn-d{color:var(--bad)}.s{min-height:38px;padding:6px 12px;font-size:14px}
+.note{font-size:13px;color:var(--mut)}.bad{color:var(--bad)}.ok{color:var(--pri)}
+.it{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.it:last-child{border-bottom:0}
+.it .ic{font-size:24px;width:36px;text-align:center}.it .tx{flex:1}.it .tx b{display:block;font-size:15px}.it .v{font-weight:800;white-space:nowrap}
+.day{font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 2px;text-transform:capitalize}
+.tot{display:flex;justify-content:space-between;align-items:baseline}.tot b{font-size:26px}
+.bar{height:10px;background:var(--priBg);border-radius:99px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.tag{font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;background:var(--warnBg);color:var(--warn);margin-left:4px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#14201b;color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.dlg{position:fixed;inset:0;background:#0008;z-index:30;display:flex;align-items:flex-end;justify-content:center}.dlg>.card{width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;margin:0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.banner{background:var(--warnBg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header><b>💰 Gastos da casa</b><span id="nvSt" style="font-size:12px;opacity:.9"></span><button class="who" id="who"></button></header>
+<main id="m"></main>
+<nav class="tabs"><a href="#novo" data-v="novo"><span>➕</span>Novo</a><a href="#lista" data-v="lista"><span>📋</span>Gastos</a><a href="#resumo" data-v="resumo"><span>📊</span>Resumo</a><a href="#enviar" data-v="enviar"><span>📤</span>Enviar</a></nav>
+<div id="dlg"></div><div class="toast" id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s),M=$('#m');
+const VERSAO='1.0',VDATA='06/12/2026';
+const NOVIDADES=[['1.0 · 06/12/2026',['☁️ Nuvem no GitHub (repositório privado): os gastos dos dois celulares se juntam sozinhos, sem mandar nada','Limite da casa único para os dois; receber os gastos do outro celular pelo WhatsApp (Compartilhar → Gastos)','Primeira versão: lançar gastos com cartão (parcelas), Pix e dinheiro','Supermercados e lojas online (Shopee, Mercado Livre…) com cadastro de novos','Combustível com litros, km e consumo','Faturas por cartão e melhor dia de compra','Limites por categoria e ritmo do mês','Enviar direto pelo WhatsApp, aviso todo dia e lembrete no celular']]];
+const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const p2=n=>String(n).padStart(2,'0');
+const agora=()=>{const d=new Date();return{data:`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,hora:`${p2(d.getHours())}:${p2(d.getMinutes())}`}};
+const num=v=>{if(typeof v==='number')return v;let s=String(v||'').replace(/[^\d,.-]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0};
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dbr=s=>s?s.split('-').reverse().join('/'):'';
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const mesNome=r=>{const [y,m]=r.split('-');return`${MES[+m-1]} de ${y}`};
+const diaNome=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'});
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),/⚠️/.test(t)?4500:1800)};
+const fecha=()=>$('#dlg').innerHTML='';
+const dlg=html=>{$('#dlg').innerHTML=`<div class="dlg"><div class="card">${html}</div></div>`;$('#dlg .dlg').onclick=e=>{if(e.target.classList.contains('dlg'))fecha()}};
+/* ---------- armazenamento no celular ---------- */
+let db=null;const abre=()=>new Promise((ok,er)=>{const r=indexedDB.open('grp-gastos',1);r.onupgradeneeded=()=>{r.result.createObjectStore('g');r.result.createObjectStore('kv')};r.onsuccess=()=>ok(db=r.result);r.onerror=()=>er(r.error)});
+const tx=(st,m='readonly')=>db.transaction(st,m).objectStore(st);
+const get=(st,k)=>new Promise(ok=>{const r=tx(st).get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)});
+const put=(st,k,v)=>new Promise(ok=>{const t=db.transaction(st,'readwrite');t.objectStore(st).put(v,k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false)});
+const all=st=>new Promise(ok=>{const r=tx(st).getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
+/* ---------- configurações ---------- */
+const CATS_PAD=[['Supermercado','🛒'],['Frutaria / sacolão','🍎'],['Padaria','🥖'],['Açougue','🥩'],['Combustível','⛽'],['Farmácia','💊'],['Restaurante / lanche','🍔'],['Casa','🏠'],['Carro','🚗'],['Escola','🎓'],['Saúde','🩺'],['Roupas','👕'],['Lazer','🎉'],['Compras online','🛍️'],['Outros','➕']];
+const CFG_PAD={locais:{'Supermercado':['Condor','Rio Verde','Muffato'],'Compras online':['Shopee','Mercado Livre','Amazon','Magalu','Shein']},fat:{},lim:{},quem:'',pessoas:['Genivaldo','Sueli'],cartoes:['Itaú','Inter','Nubank','Pix','Dinheiro'],carros:['Carro'],cats:CATS_PAD};
+let CFG={},G=[];
+const icone=c=>(CFG.cats.find(x=>x[0]===c)||[0,'💳'])[1];
+const ehCartao=c=>!/^(pix|dinheiro)$/i.test(c||'');
+/* fatura: em que mês (de vencimento) cada parcela cai */
+function parcelasFat(x,FAT){if(x.tipo!=='credito')return[];const c=(FAT||{})[x.cartao];if(!c||!+c.f||!+c.v)return[];const [y,m,d]=x.data.split('-').map(Number),fm=m-1+(d>=+c.f?1:0),vOff=+c.v>+c.f?0:1;
+  const n=Math.max(1,+x.parc||1),base=Math.floor(x.valor*100/n)/100,ult=Math.round((x.valor-base*(n-1))*100)/100;
+  return Array.from({length:n},(_,i)=>{const dt=new Date(y,fm+vOff+i,1),ref=`${dt.getFullYear()}-${p2(dt.getMonth()+1)}`,last=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();return{x,ref,venc:`${ref}-${p2(Math.min(+c.v,last))}`,valor:i===n-1?ult:base,k:i+1,n}})}
+const faturas=(L,FAT,ref)=>{const T={};L.forEach(x=>parcelasFat(x,FAT).forEach(p=>{if(p.ref===ref){(T[x.cartao]=T[x.cartao]||{tot:0,itens:[],venc:p.venc}).tot+=p.valor;T[x.cartao].itens.push(p)}}));return T};
+async function carrega(){CFG={...CFG_PAD,...((await get('kv','cfg'))||{})};if(!CFG.locais)CFG.locais={...CFG_PAD.locais};if(!CFG.locais['Compras online'])CFG.locais['Compras online']=CFG_PAD.locais['Compras online'];if(!CFG.cats.some(c=>c[0]==='Compras online')){const i=CFG.cats.findIndex(c=>c[0]==='Outros');CFG.cats.splice(i<0?CFG.cats.length:i,0,['Compras online','🛍️'])}G=(await all('g')).filter(x=>!x.del)}
+const salvaCfg=()=>put('kv','cfg',CFG);
+/* ---------- telas ---------- */
+let VIEW='novo',ED=null,MESV='';
+function route(){const v=(location.hash||'#novo').slice(1);VIEW=v.split('-')[0];document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===VIEW||(a.dataset.v==='novo'&&VIEW==='ed')));$('#who').textContent=(CFG.quem||'Quem?')+' ⚙️';
+  if(/^nuvem=/.test(v)){history.replaceState(null,'','#enviar');ligaNuvem(v).then(()=>route());return}
+  if(!CFG.quem)return vQuem();if(v==='receber'){history.replaceState(null,'','#resumo');recebidoCompartilhado();return vResumo()}if(v.startsWith('ed-'))return vNovo(v.slice(3));if(v.startsWith('novo-c-'))return vNovo(null,decodeURIComponent(v.slice(7)));if(v==='lista')return vLista();if(v==='resumo')return vResumo();if(v==='enviar')return vEnviar();if(v==='cfg')return vCfg();return vNovo()}
+addEventListener('hashchange',route);
+function vQuem(){M.innerHTML=`<div class="card"><h1>Quem usa este celular?</h1><p class="note">Cada gasto fica com o nome de quem lançou. Dá para trocar depois em ⚙️.</p><div class="chips" style="margin-top:12px">${CFG.pessoas.map(p=>`<button class="chip" data-q="${h(p)}" style="font-size:18px;padding:14px 22px">${h(p)}</button>`).join('')}</div></div>`;
+  M.querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{CFG.quem=b.dataset.q;await salvaCfg();location.hash='novo';route()})}
+/* novo / editar */
+async function vNovo(id,catIni){const ag=agora(),e=id?G.find(x=>x.id===id):null;if(id&&!e){location.hash='lista';return}
+  const ult=G.slice().sort((a,b)=>(b.criado||'').localeCompare(a.criado||''))[0];
+  const F=e?{...e}:{id:uid(),quem:CFG.quem,data:ag.data,hora:ag.hora,valor:'',cat:catIni&&CFG.cats.some(c=>c[0]===catIni)?catIni:'',cartao:ult?.cartao||CFG.cartoes[0],tipo:'credito',parc:1,local:'',obs:'',litros:'',km:'',carro:CFG.carros[0]||''};
+  const locais=[...new Set(G.map(x=>x.local).filter(Boolean))].slice(0,60);
+  const NE=(await all('g')).filter(x=>!x.enviado),hj=agora().data,dLoc=x=>{const t=new Date(x.criado||x.atualizado||Date.now());return`${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`},ant=NE.filter(x=>dLoc(x)<hj),hoje=NE.length-ant.length,velho=ant.reduce((a,x)=>!a||dLoc(x)<a?dLoc(x):a,''),dias=velho?Math.round((new Date(hj+'T12:00')-new Date(velho+'T12:00'))/864e5):0;
+  const aviso=e||CFG.nuvem&&navigator.onLine?'':ant.length?`<div class="banner" style="background:var(--badBg);color:var(--bad)"><b>📤 ${NE.length} ${NE.length===1?'gasto não enviado':'gastos não enviados'}</b>${dias?` · desde ${dias===1?'ontem':'há '+dias+' dias'}`:''}. Envie todo dia para não perder nada. <button class="s btn-p" id="avE" style="margin-top:6px;width:100%">📤 Enviar agora</button></div>`:hoje?`<div class="banner" style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span>${hoje} ${hoje===1?'gasto lançado':'gastos lançados'} hoje ainda não ${hoje===1?'enviado':'enviados'}.</span><button class="s" id="avE">Enviar</button></div>`:'';
+  const draw=()=>{const comb=F.cat==='Combustível';M.innerHTML=`${aviso}${!e&&!G.length?'<div class="banner">Lance o gasto na hora da compra: a data e a hora já vêm do celular. No fim do mês, envie em 📤 Enviar para o sistema da GRP.</div>':''}
+   ${!e&&ult?`<button class="s" id="fRep" style="width:100%;margin-bottom:10px">↻ Repetir último: ${icone(ult.cat)} ${h(ult.local||ult.cat)} · ${brl(ult.valor)} · ${h(ult.cartao)}</button>`:''}
+   <div class="card"><h1 style="margin-top:0">${e?`Editar gasto <span class="note">nº ${h(e.num||'')}</span>`:'Novo gasto'}</h1>
+    <label for="fV">Valor (R$)</label><input id="fV" class="valor" inputmode="decimal" placeholder="0,00" value="${F.valor!==''?h(String(F.valor).replace('.',',')):''}" autocomplete="off">
+    <label>Onde / o quê</label><div class="chips">${CFG.cats.map(([c,i])=>`<button class="chip ${F.cat===c?'on':''}" data-cat="${h(c)}">${i} ${h(c)}</button>`).join('')}</div>
+    ${F.cat?(()=>{const L=[...new Set([...(CFG.locais[F.cat]||[]),...G.filter(x=>x.cat===F.cat&&x.local).map(x=>x.local)])].slice(0,14);return`<label>${F.cat==='Supermercado'?'Qual supermercado':F.cat==='Combustível'?'Qual posto':F.cat==='Compras online'?'Qual loja / site':'Onde'}</label><div class="chips">${L.map(l=>`<button class="chip ${F.local===l?'on':''}" data-lo="${h(l)}">${h(l)}</button>`).join('')}<button class="chip" id="loN" style="border-style:dashed">+ Cadastrar novo</button></div>`})():''}
+    <label>Pagou com</label><div class="chips">${CFG.cartoes.map(c=>`<button class="chip ${F.cartao===c?'on':''}" data-ct="${h(c)}">${ehCartao(c)?'💳':c.toLowerCase()==='pix'?'⚡':'💵'} ${h(c)}</button>`).join('')}</div>
+    ${ehCartao(F.cartao)?`<label>Parcelas${num(F.valor)>0&&+F.parc>1?` <span class="note" style="font-weight:400">· ${F.parc}x de ${brl(num(F.valor)/F.parc)}</span>`:''}</label><div class="chips" style="gap:6px">${Array.from({length:12},(_,i)=>i+1).map(n=>`<button class="chip ${(+F.parc||1)===n?'on':''}" data-pc="${n}" style="min-width:${n===1?'auto':'52px'};padding:9px 10px">${n===1?'À vista':n+'x'}</button>`).join('')}</div>${(()=>{const c=CFG.fat[F.cartao];if(!c||!+c.f||!+c.v)return`<p class="note" style="margin:6px 0 0">💡 Informe em ⚙️ o fechamento e o vencimento do ${h(F.cartao)} para saber o melhor dia de compra.</p>`;const P=parcelasFat({tipo:'credito',cartao:F.cartao,data:F.data,valor:num(F.valor)||1,parc:+F.parc||1},CFG.fat)[0];const hoje=+agora().data.slice(8);return`<p class="note" style="margin:6px 0 0">💡 ${h(F.cartao)}: melhor dia de compra <b>${c.f}</b> · vence dia <b>${c.v}</b>${P?`. Esta compra cai na fatura que vence em <b>${dbr(P.venc)}</b>`:''}${hoje===+c.f?' — hoje é o melhor dia! 🎉':''}</p>`})()}`:''}
+    ${comb?`<div class="g2"><div><label for="fL">Litros</label><input id="fL" inputmode="decimal" value="${h(String(F.litros||'').replace('.',','))}" placeholder="Ex.: 35,2"></div><div><label for="fK">Km do painel</label><input id="fK" inputmode="numeric" value="${h(F.km||'')}" placeholder="Ex.: 85230"></div></div>
+     ${CFG.carros.length>1?`<label>Carro</label><div class="chips">${CFG.carros.map(c=>`<button class="chip ${F.carro===c?'on':''}" data-car="${h(c)}">${h(c)}</button>`).join('')}</div>`:''}`:''}
+    <label for="fLo">Local (opcional)</label><input id="fLo" list="locs" value="${h(F.local)}" placeholder="Ex.: Condor, Muffato, Posto Ipiranga" autocomplete="off"><datalist id="locs">${locais.map(l=>`<option value="${h(l)}">`).join('')}</datalist>
+    <div class="g2"><div><label for="fD">Data</label><input type="date" id="fD" value="${h(F.data)}"></div><div><label for="fH">Hora</label><input type="time" id="fH" value="${h(F.hora)}"></div></div>
+    <label for="fO">Observação (opcional)</label><input id="fO" value="${h(F.obs)}" placeholder="Ex.: compra do mês">
+    ${!e&&CFG.pessoas.length>1?`<p class="note" style="margin:10px 0 0">Lançando como <b>${h(CFG.quem)}</b>.</p>`:''}
+    <div class="row" style="margin-top:14px">${e?`<button class="btn-d" id="fX">Excluir</button>`:''}<button class="btn-p btn-big" id="fS" style="flex:1">${e?'Salvar alteração':'Salvar gasto'}</button></div></div>
+   ${e?'':`<div class="card"><h2>Hoje</h2>${hojeHTML()}</div>`}`;bind()};
+  const ler=()=>{F.valor=$('#fV').value;F.local=$('#fLo').value.trim();F.data=$('#fD').value||F.data;F.hora=$('#fH').value||F.hora;F.obs=$('#fO').value.trim();if($('#fL'))F.litros=$('#fL').value;if($('#fK'))F.km=$('#fK').value.replace(/\D/g,'')};
+  const bind=()=>{M.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ler();F.cat=b.dataset.cat;draw()});M.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{ler();F.cartao=b.dataset.ct;if(!ehCartao(F.cartao)){F.tipo='';F.parc=1}else F.tipo='credito';draw()});
+    M.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{ler();F.parc=+b.dataset.pc;F.tipo='credito';draw()});M.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{ler();F.carro=b.dataset.car;draw()});
+    if(!e&&F.valor==='')setTimeout(()=>$('#fV')&&$('#fV').focus(),50);
+    M.querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>{ler();F.local=F.local===b.dataset.lo?'':b.dataset.lo;const p=G.filter(x=>x.local===F.local).sort((a,b)=>(b.criado||'').localeCompare(a.criado||''))[0];if(p&&!e){F.cartao=p.cartao;F.tipo=p.tipo||''}draw()});
+    if($('#loN'))$('#loN').onclick=()=>{ler();dlg(`<h2>${F.cat==='Supermercado'?'Novo supermercado':'Novo local'} · ${h(F.cat)}</h2><input id="lnN" placeholder="Nome" autocomplete="off"><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="lnX">Cancelar</button><button class="btn-p" id="lnY">Cadastrar</button></div>`);setTimeout(()=>{const i=$('#lnN');if(i)i.focus()},50);
+      $('#lnX').onclick=fecha;$('#lnY').onclick=async()=>{const n=$('#lnN').value.trim();if(!n)return $('#lnN').focus();CFG.locais={...CFG.locais,[F.cat]:[...new Set([...(CFG.locais[F.cat]||[]),n])]};await salvaCfg();F.local=n;fecha();draw();toast(n+' cadastrado ✓')}};
+    $('#fD').onchange=()=>{ler();if(ehCartao(F.cartao))draw()};
+    if($('#avE'))$('#avE').onclick=()=>{location.hash='enviar'};
+    if($('#fRep'))$('#fRep').onclick=()=>{const a=agora();Object.assign(F,{valor:ult.valor,cat:ult.cat,cartao:ult.cartao,tipo:ult.tipo||'',parc:1,local:ult.local||'',carro:ult.carro||F.carro,data:a.data,hora:a.hora});draw();toast('Confira o valor e salve')};
+    $('#fLo').onchange=()=>{ler();const p=G.filter(x=>x.local&&x.local.toLowerCase()===F.local.toLowerCase()).sort((a,b)=>(b.criado||'').localeCompare(a.criado||''))[0];if(p&&!F.cat){F.cat=p.cat;F.cartao=p.cartao;F.tipo=p.tipo||'';draw()}};
+    $('#fS').onclick=async()=>{ler();const v=num(F.valor);if(!(v>0)){$('#fV').focus();return toast('Digite o valor')}if(!F.cat)return toast('Escolha onde / o quê');
+      const n={...F,valor:Math.round(v*100)/100,litros:F.cat==='Combustível'?num(F.litros)||'':'',km:F.cat==='Combustível'?F.km:'',carro:F.cat==='Combustível'?F.carro:'',tipo:ehCartao(F.cartao)?'credito':'',parc:ehCartao(F.cartao)?+F.parc||1:1,
+        criado:e?.criado||new Date().toISOString(),atualizado:new Date().toISOString(),enviado:false};
+      if(!n.num){const sq=((await get('kv','seq'))||0)+1;await put('kv','seq',sq);n.num=`${(CFG.quem||'X')[0].toUpperCase()}-${String(sq).padStart(4,'0')}`}
+      await put('g',n.id,n);await carrega();badge();agendaSinc();{const lim=+(CFG.lim||{})[n.cat]||0,tm=G.filter(x=>x.cat===n.cat&&x.data.slice(0,7)===n.data.slice(0,7)).reduce((a,x)=>a+x.valor,0);const RR=ritmo(n.data.slice(0,7)),pj=RR&&RR.dia>=7?tm*RR.f:0;toast(lim&&tm>=lim*.8?`${tm>=lim?'⚠️ Passou':'⚠️ Já usou '+Math.round(tm/lim*100)+'%'} do limite de ${n.cat}: ${brl(tm)} de ${brl(lim)}`:lim&&pj>lim*1.02?`⚠️ ${n.cat}: no ritmo atual fecha o mês em ${brl(pj)} (limite ${brl(lim)})`:e?'Alterado ✓':`Salvo ✓ nº ${n.num} · ${brl(n.valor)}`)}if(e){location.hash='lista'}else{if(/^#novo-c-/.test(location.hash))history.replaceState(null,'','#novo');vNovo()}};
+    if($('#fX'))$('#fX').onclick=()=>{dlg(`<h2>Excluir este gasto?</h2><p>${h(e.cat)} · ${brl(e.valor)} · ${dbr(e.data)}</p><div class="row" style="justify-content:flex-end"><button id="xN">Cancelar</button><button class="btn-p" id="xY" style="background:var(--bad);border-color:var(--bad)">Excluir</button></div>`);
+      $('#xN').onclick=fecha;$('#xY').onclick=async()=>{await put('g',e.id,{id:e.id,del:true,quem:e.quem,atualizado:new Date().toISOString(),enviado:false});await carrega();agendaSinc();fecha();toast('Excluído');location.hash='lista'}}};
+  draw()}
+function itemHTML(x){const p=x.parc>1?` · ${x.parc}x de ${brl(x.valor/x.parc)}`:'';return`<a class="it" href="#ed-${h(x.id)}" style="color:inherit;text-decoration:none"><span class="ic">${icone(x.cat)}</span><span class="tx"><b>${h(x.local||x.cat)}${x.enviado?'':'<span class="tag">não enviado</span>'}</b><span class="note">nº ${h(x.num||'')} · ${h(x.cartao)}${p}${x.cat==='Combustível'&&x.litros?` · ${String(x.litros).replace('.',',')} L`:''} · ${h(x.hora||'')}${CFG.pessoas.length>1?' · '+h(x.quem):''}</span></span><span class="v">${brl(x.valor)}</span></a>`}
+function hojeHTML(){const d=agora().data,L=G.filter(x=>x.data===d).sort((a,b)=>(b.hora||'').localeCompare(a.hora||''));return L.length?L.map(itemHTML).join('')+`<div class="kv" style="margin-top:6px"><b>Total de hoje</b><b>${brl(L.reduce((a,x)=>a+x.valor,0))}</b></div>`:'<p class="note" style="margin:0">Nenhum gasto hoje.</p>'}
+const meses=()=>{const s=new Set(G.map(x=>x.data.slice(0,7)));s.add(agora().data.slice(0,7));return[...s].sort().reverse()};
+const selMes=()=>`<select id="mS" aria-label="Mês">${meses().map(m=>`<option value="${m}" ${m===MESV?'selected':''}>${mesNome(m)}</option>`).join('')}</select>`;
+function vLista(){MESV=MESV||agora().data.slice(0,7);const L=G.filter(x=>x.data.startsWith(MESV)).sort((a,b)=>(b.data+b.hora).localeCompare(a.data+a.hora));const D={};L.forEach(x=>(D[x.data]=D[x.data]||[]).push(x));
+  M.innerHTML=`<div class="card">${selMes()}<div class="tot" style="margin-top:10px"><span>Total do mês</span><b>${brl(L.reduce((a,x)=>a+x.valor,0))}</b></div><span class="note">${L.length} ${L.length===1?'gasto':'gastos'}</span></div>
+   <div class="card">${L.length?Object.entries(D).map(([d,I])=>`<div class="day">${h(diaNome(d))} · ${brl(I.reduce((a,x)=>a+x.valor,0))}</div>${I.map(itemHTML).join('')}`).join(''):'<p class="note" style="margin:0">Nenhum gasto neste mês.</p>'}</div>`;
+  $('#mS').onchange=e=>{MESV=e.target.value;vLista()}}
+function grupos(L,k){const T={};L.forEach(x=>{const c=x[k]||'—';T[c]=(T[c]||0)+x.valor});return Object.entries(T).sort((a,b)=>b[1]-a[1])}
+/* ritmo do mês: quanto vai fechar se continuar assim */
+function ritmo(ref){const a=agora().data;if(ref!==a.slice(0,7))return null;const dia=+a.slice(8),fim=new Date(+ref.slice(0,4),+ref.slice(5),0).getDate();return dia>=3?{dia,fim,f:fim/dia}:null}
+function prevHTML(c,v,l,R){if(!R||!l)return'';const p=v*R.f;return p>l*1.02&&v<l?`<p class="note" style="margin:-6px 0 8px;color:var(--warn)">📈 No ritmo atual fecha o mês em <b>${brl(p)}</b> (limite ${brl(l)}). Dá para gastar ${brl(Math.max(0,(l-v)/(R.fim-R.dia+1)))} por dia até o fim do mês.</p>`:p<=l&&v>0?`<p class="note" style="margin:-6px 0 8px">No ritmo atual: ${brl(p)} no mês ✓</p>`:''}
+function barras(E,ic,LIM){const mx=Math.max(...E.map(x=>x[1]),1),t=E.reduce((a,x)=>a+x[1],0);return E.map(([c,v])=>{const l=LIM&&+LIM[c];const RR=ritmo(MESV);return l?`<div class="kv"><span>${ic?ic(c)+' ':''}${h(c)}</span><b class="${v>l?'bad':''}">${brl(v)} <span class="note">de ${brl(l)}</span></b></div><div class="bar"><i style="width:${Math.min(100,v/l*100)}%;${v>l?'background:var(--bad)':v>=l*.8?'background:#c98a00':''}"></i></div>${v>l?`<p class="note bad" style="margin:-6px 0 8px">Passou ${brl(v-l)} do limite</p>`:v>=l*.8?`<p class="note" style="margin:-6px 0 8px;color:var(--warn)">Resta ${brl(l-v)}</p>`:''}${prevHTML(c,v,l,RR)}`:`<div class="kv"><span>${ic?ic(c)+' ':''}${h(c)}</span><b>${brl(v)} <span class="note">${Math.round(v/t*100)}%</span></b></div><div class="bar"><i style="width:${v/mx*100}%"></i></div>`}).join('')}
+function fatHTML(){const carts=CFG.cartoes.filter(ehCartao),sem=carts.filter(c=>!(CFG.fat[c]&&+CFG.fat[c].f&&+CFG.fat[c].v));const [y,m]=MESV.split('-').map(Number),prox=`${m===12?y+1:y}-${p2(m===12?1:m+1)}`;
+  const bloco=(ref,tit)=>{const T=faturas(G,CFG.fat,ref),K=Object.keys(T);return`<div class="day" style="margin-top:6px;text-transform:none">${tit}</div>${K.length?K.map(c=>`<div class="kv"><span>💳 ${h(c)} <span class="note">vence ${dbr(T[c].venc).slice(0,5)} · ${T[c].itens.length} ${T[c].itens.length===1?'compra':'compras'}</span></span><b>${brl(T[c].tot)}</b></div>`).join(''):'<p class="note" style="margin:2px 0">Nada lançado no crédito para esta fatura.</p>'}`};
+  return`<div class="card"><h2>💳 Faturas do cartão</h2>${bloco(MESV,'Faturas que vencem em '+MES[m-1])}${bloco(prox,'Próximo mês ('+MES[+prox.slice(5)-1]+')')}
+   <div class="day" style="margin-top:10px;text-transform:none">Melhor dia de compra</div>${carts.filter(c=>CFG.fat[c]&&+CFG.fat[c].f&&+CFG.fat[c].v).map(c=>`<div class="kv"><span>💳 ${h(c)}</span><span>compre a partir do dia <b>${CFG.fat[c].f}</b> · vence dia <b>${CFG.fat[c].v}</b></span></div>`).join('')||'<p class="note" style="margin:2px 0">—</p>'}
+   ${sem.length?`<p class="note" style="margin:8px 0 0">Para calcular a fatura de ${h(sem.join(', '))}, informe o dia de fechamento e de vencimento em ⚙️.</p>`:'<p class="note" style="margin:8px 0 0">Só as compras lançadas aqui. Parcelas caem em cada fatura.</p>'}</div>`}
+function consumo(L){const C=L.filter(x=>x.cat==='Combustível').sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora)),lit=C.reduce((a,x)=>a+(+x.litros||0),0),val=C.reduce((a,x)=>a+x.valor,0);
+  const K=C.filter(x=>+x.km>0&&+x.litros>0);let kml='';if(K.length>=2){const dk=+K[K.length-1].km-+K[0].km,lt=K.slice(1).reduce((a,x)=>a+(+x.litros),0);if(dk>0&&lt>0)kml=(dk/lt).toFixed(1).replace('.',',')+' km/L'}
+  return C.length?`<div class="kv"><span>Abastecimentos</span><b>${C.length}</b></div><div class="kv"><span>Gasto</span><b>${brl(val)}</b></div>${lit?`<div class="kv"><span>Litros</span><b>${lit.toFixed(1).replace('.',',')} L</b></div><div class="kv"><span>Preço médio</span><b>${brl(val/lit)}/L</b></div>`:''}${kml?`<div class="kv"><span>Consumo médio</span><b>${kml}</b></div>`:'<p class="note" style="margin:6px 0 0">Para ver o consumo (km/L), anote o km do painel e encha o tanque.</p>'}`:'<p class="note" style="margin:0">Nenhum abastecimento neste mês.</p>'}
+function vResumo(){MESV=MESV||agora().data.slice(0,7);const L=G.filter(x=>x.data.startsWith(MESV)),t=L.reduce((a,x)=>a+x.valor,0);
+  const [y,m]=MESV.split('-').map(Number),ant=`${m===1?y-1:y}-${p2(m===1?12:m-1)}`,ta=G.filter(x=>x.data.startsWith(ant)).reduce((a,x)=>a+x.valor,0);
+  M.innerHTML=`<div class="card">${selMes()}<div class="tot" style="margin-top:10px"><span>Total do mês</span><b>${brl(t)}</b></div>${ta?`<span class="note">${t>=ta?'▲':'▼'} ${brl(Math.abs(t-ta))} ${t>=ta?'a mais':'a menos'} que ${MES[+ant.slice(5)-1]}</span>`:''}${(()=>{const R=ritmo(MESV);if(!R||!t)return'';const p=t*R.f,lt=Object.values(CFG.lim||{}).reduce((a,x)=>a+(+x||0),0);return`<div class="kv" style="margin-top:6px"><span class="note">📈 No ritmo atual (dia ${R.dia} de ${R.fim})</span><b>${brl(p)} no mês</b></div>${ta?`<span class="note">${p>ta?'▲ '+brl(p-ta)+' acima':'▼ '+brl(ta-p)+' abaixo'} de ${MES[+ant.slice(5)-1]}</span>`:''}`})()}</div>
+   ${fatHTML()}
+   ${L.length?`<div class="card"><h2>Por categoria</h2>${barras(grupos(L,'cat'),icone,CFG.lim)}</div>
+   <div class="card"><h2>Por cartão / forma</h2>${barras(grupos(L,'cartao'))}</div>
+   ${CFG.pessoas.length>1&&new Set(L.map(x=>x.quem)).size>1?`<div class="card"><h2>Por pessoa</h2>${barras(grupos(L,'quem'))}</div>`:''}
+   <div class="card"><h2>⛽ Combustível</h2>${consumo(L)}</div>`:'<div class="card"><p class="note" style="margin:0">Nenhum gasto neste mês.</p></div>'}`;
+  $('#mS').onchange=e=>{MESV=e.target.value;vResumo()}}
+/* enviar */
+/* receber os gastos do outro celular (pelo WhatsApp) */
+async function recebe(txt){let J;try{const i=txt.indexOf('{'),j=txt.lastIndexOf('}');J=JSON.parse(txt.slice(i,j+1))}catch(e){return toast('Arquivo não reconhecido')}if(!J||J.app!=='grp-gastos'||!Array.isArray(J.itens))return toast('Este arquivo não é do app Gastos da casa');
+  let nv=0,at=0,ex=0;const A=await all('g'),mp=Object.fromEntries(A.map(x=>[x.id,x]));
+  for(const x of J.itens){if(!x||!x.id)continue;const a=mp[x.id];if(x.del){if(a&&!a.del){await put('g',x.id,{...a,del:true,enviado:true,atualizado:x.atualizado||new Date().toISOString()});ex++}continue}
+    if(!a){await put('g',x.id,{...x,enviado:true,recebido:true});nv++}else if((x.atualizado||'')>(a.atualizado||'')){await put('g',x.id,{...x,enviado:a.enviado,recebido:a.recebido});at++}}
+  let cfgM='';if(J.lim&&(J.limAt||'')>(CFG.limAt||'')){CFG.lim=J.lim;CFG.limAt=J.limAt;cfgM=' Limites atualizados.'}if(J.fat&&(J.fatAt||'')>(CFG.fatAt||'')){CFG.fat={...CFG.fat,...J.fat};CFG.fatAt=J.fatAt;cfgM+=' Cartões atualizados.'}
+  if(cfgM)await salvaCfg();await carrega();badge();
+  dlg(`<h2>📥 Gastos ${J.quem&&J.quem!==CFG.quem?'de '+h(J.quem):''} recebidos</h2><p><b>${nv}</b> novos${at?`, ${at} atualizados`:''}${ex?`, ${ex} excluídos`:''}. Os repetidos foram ignorados.${cfgM}</p><p class="note">Agora o Resumo e os limites contam os gastos dos dois.</p><button class="btn-p btn-big" id="rcOk">Ver resumo</button>`);$('#rcOk').onclick=()=>{fecha();location.hash='resumo'}}
+async function recebidoCompartilhado(){try{const c=await caches.open('grp-gastos-recebido'),r=await c.match('recebido');if(!r)return;const t=await r.text();await c.delete('recebido');await recebe(t)}catch(e){}}
+async function vEnviar(){const A=await all('g'),pend=A.filter(x=>!x.enviado),ult=await get('kv','ultEnvio'),us=await get('kv','ultSinc');
+  if(CFG.nuvem){M.innerHTML=`<div class="card"><h1 style="margin-top:0">☁️ Nuvem ligada</h1><p>Os gastos vão sozinhos para o GitHub (repositório privado <b>${h(CFG.nuvem.g)}</b>) e voltam para o outro celular. Não precisa mandar nada.</p>
+    <div class="kv"><span>Esperando para sincronizar</span><b>${pend.length}</b></div><div class="kv"><span>Última sincronização</span><b>${us?new Date(us).toLocaleString('pt-BR').slice(0,16):'—'}</b></div><div class="kv"><span>Internet agora</span><b>${navigator.onLine?'✓ sim':'📵 não — sincroniza quando voltar'}</b></div>
+    <button class="btn-p btn-big" id="nvGo" style="margin-top:12px">☁️ Sincronizar agora</button></div>
+   <div class="card"><h2>Ligar no outro celular</h2><p class="note" style="margin-top:-4px">Mande este link para ${h(CFG.pessoas.filter(p=>p!==CFG.quem).join(' / '))} abrir no Chrome uma vez:</p><button class="s" id="nvLk" style="width:100%">📲 Enviar link da nuvem pelo WhatsApp</button></div>
+   <div class="card"><h2>🔔 Lembrete todo dia</h2><p class="note" style="margin-top:-4px">Avisa se algum gasto ficou sem sincronizar (por exemplo, sem internet).</p><div id="lbSt" class="note" style="margin-bottom:8px"></div><button class="s btn-p" id="lbOn" style="width:100%">Ligar lembrete diário</button></div>
+   <details class="card"><summary style="font-weight:700;cursor:pointer">Opções</summary><button class="s" id="eAll" style="margin-top:10px;width:100%">Mandar cópia em arquivo (WhatsApp)</button><button class="s btn-d" id="nvOff" style="margin-top:8px;width:100%">Desligar a nuvem neste celular</button></details>`;
+    $('#nvGo').onclick=()=>sincroniza(true);lembreteSt();$('#lbOn').onclick=ligaLembrete;$('#eAll').onclick=()=>envia(A.filter(x=>!x.del));
+    $('#nvLk').onclick=async()=>{const lk=linkNuvem();const t=`Abra no Chrome para ligar o app Gastos da casa na nuvem: ${lk}`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(lk);toast('Link copiado')}}catch(e){}};
+    $('#nvOff').onclick=()=>{dlg(`<h2>Desligar a nuvem?</h2><p>Os gastos continuam neste celular, mas param de ir para o GitHub e de chegar do outro celular.</p><div class="row" style="justify-content:flex-end"><button id="xN">Cancelar</button><button class="btn-p" id="xY">Desligar</button></div>`);$('#xN').onclick=fecha;$('#xY').onclick=async()=>{delete CFG.nuvem;await salvaCfg();fecha();nvPinta();vEnviar()}};return}
+  M.innerHTML=`<div class="card"><h1 style="margin-top:0">☁️ Ligar a nuvem (GitHub)</h1><p class="note" style="margin-top:-6px">Com a nuvem, os gastos dos dois celulares se juntam sozinhos. Se recebeu o <b>link da nuvem</b>, é só abrir o link. Ou preencha:</p>
+    <label>Repositório privado</label><input id="nvRp" value="grpengenharia/gastos-dados" autocomplete="off"><label>Chave (token) do GitHub</label><input id="nvTk" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="btn-p" id="nvOk" style="margin-top:10px;width:100%">Ligar a nuvem</button></div>
+   <div class="card"><h1 style="margin-top:0">Enviar para o sistema</h1><p>Gera um arquivo com os gastos para importar no <b>ERP GRP → Gastos pessoais</b>. Pode mandar pelo WhatsApp para você mesmo ou salvar no Drive.</p>
+    <div class="kv"><span>Ainda não enviados</span><b>${pend.length}</b></div>${ult?`<div class="kv"><span>Último envio</span><b>${new Date(ult).toLocaleString('pt-BR').slice(0,16)}</b></div>`:''}
+    <button class="btn-p btn-big" id="eGo" style="margin-top:12px" ${pend.length?'':'disabled'}>📤 Enviar ${pend.length} ${pend.length===1?'gasto':'gastos'}</button>
+    <button class="s" id="eAll" style="margin-top:10px;width:100%">Enviar tudo de novo (o sistema não repete)</button></div>
+   ${(await get('kv','persist'))===false?'<div class="banner">Este celular não garantiu guardar os gastos para sempre (o Android pode apagar se faltar espaço). Envie toda semana para não perder nada.</div>':''}
+   <div class="card"><h2>📥 Receber do outro celular</h2><p class="note" style="margin-top:-4px">Para o Resumo e o limite contarem os gastos dos dois: no WhatsApp, toque no arquivo que ${h(CFG.pessoas.filter(p=>p!==CFG.quem).join(' / ')||'o outro')} mandou → <b>Compartilhar → Gastos</b>. Ou baixe o arquivo e escolha aqui:</p>
+    <label class="s" style="display:flex;justify-content:center;align-items:center;border:1px solid var(--line);border-radius:12px;min-height:44px;font-weight:600;cursor:pointer;color:var(--ink);margin:0">📥 Escolher arquivo recebido<input type="file" id="rcF" accept=".txt,.json,text/plain,application/json" style="display:none"></label></div>
+   <div class="card"><h2>🔔 Lembrete todo dia</h2><p class="note" style="margin-top:-4px">O celular avisa uma vez por dia se tiver gasto não enviado (funciona com o app adicionado à tela inicial).</p><div id="lbSt" class="note" style="margin-bottom:8px"></div><button class="s btn-p" id="lbOn" style="width:100%">Ligar lembrete diário</button></div>
+   <div class="card"><h2>Como funciona</h2><p class="note" style="margin:0 0 8px">Ao tocar em Enviar, abre a lista de apps do celular: escolha o <b>WhatsApp</b> e mande no grupo <b>Gastos da casa</b> (só ${h(CFG.pessoas.join(' e '))}). Assim o outro celular recebe e o Genivaldo importa no ERP. Sem internet, o WhatsApp manda sozinho quando voltar.</p><p class="note" style="margin:0">Os gastos ficam guardados neste celular. Não limpe os dados do navegador antes de enviar. Depois de enviados, eles continuam aqui para consulta.</p></div>`;
+  $('#nvOk').onclick=async()=>{const t=$('#nvTk').value;if(await ligaNuvem(/nuvem=/.test(t)?t:'',$('#nvRp').value,t))vEnviar()};
+  lembreteSt();$('#lbOn').onclick=ligaLembrete;$('#rcF').onchange=async e=>{const f=e.target.files[0];if(f)await recebe(await f.text())};
+  $('#eGo').onclick=()=>envia(pend);$('#eAll').onclick=()=>envia(A)}
+async function lembreteSt(){const e=$('#lbSt');if(!e)return;const ok=await get('kv','lembrete');e.innerHTML=!('Notification' in window)?'Este navegador não mostra notificações; o aviso aparece quando abrir o app.':Notification.permission==='denied'?'<span class="bad">As notificações estão bloqueadas para este app nas configurações do celular.</span>':ok?'✓ Lembrete ligado. Além disso, o app sempre mostra o aviso ao abrir.':'';if(ok&&$('#lbOn'))$('#lbOn').textContent='Testar lembrete agora'}
+async function ligaLembrete(){if(!('Notification' in window))return toast('Este celular não permite notificação');let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted')return lembreteSt();
+  try{const r=await navigator.serviceWorker.ready;if('periodicSync' in r){try{await r.periodicSync.register('lembrete-gastos',{minInterval:24*60*60*1000})}catch(e){}}
+    const n=(await all('g')).filter(x=>!x.enviado).length;r.showNotification('Gastos da casa',{body:n?`Você tem ${n} ${n===1?'gasto não enviado':'gastos não enviados'}. Toque para enviar.`:'Lembrete ligado ✓ Você será avisado quando tiver gasto sem enviar.',icon:'icon-192.png',badge:'icon-192.png',tag:'lembrete-gastos',data:{url:'./#enviar'}})}catch(e){new Notification('Gastos da casa',{body:'Lembrete ligado ✓',icon:'icon-192.png'})}
+  await put('kv','lembrete',true);lembreteSt()}
+function perguntaOffline(){return new Promise(ok=>{dlg(`<h2>📵 Sem internet agora</h2><p>Pode enviar mesmo assim: o WhatsApp guarda a mensagem e manda sozinho quando a internet voltar. Os gastos continuam marcados como <b>não enviados</b> até você confirmar.</p><div class="row" style="justify-content:flex-end"><button id="ofN">Esperar internet</button><button class="btn-p" id="ofY">Enviar mesmo assim</button></div>`);$('#ofN').onclick=()=>{fecha();ok(false)};$('#ofY').onclick=()=>{fecha();ok(true)}})}
+async function envia(L){if(!L.length)return toast('Nada para enviar');if(!navigator.onLine&&!(await perguntaOffline()))return;
+  const d=agora(),nome=`gastos-${CFG.quem.toLowerCase()}-${d.data}-${d.hora.replace(':','')}.txt`;
+  const J=JSON.stringify({app:'grp-gastos',v:1,appV:VERSAO,quem:CFG.quem,fat:CFG.fat,fatAt:CFG.fatAt||'',lim:CFG.lim,limAt:CFG.limAt||'',enviadoEm:new Date().toISOString(),itens:L.map(({enviado,...x})=>x)});
+  const tit=`Gastos de ${CFG.quem} – ${L.length} ${L.length===1?'compra':'compras'} (${brl(L.filter(x=>!x.del).reduce((a,x)=>a+(+x.valor||0),0))})`;
+  const file=new File([J],nome,{type:'text/plain'});let modo='';
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:tit,text:tit});modo='arquivo'}}catch(e){if(e&&e.name==='AbortError')return}
+  if(!modo&&navigator.share){try{await navigator.share({title:tit,text:J});modo='texto'}catch(e){if(e&&e.name==='AbortError')return}}
+  if(!modo){const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);modo='baixado'}
+  dlg(`<h2>Conseguiu enviar?</h2><p>${modo==='baixado'?'Este celular não deixou compartilhar direto: o arquivo foi salvo em <b>Downloads</b>. Mande pelo WhatsApp anexando esse arquivo.':modo==='texto'?'Foi como mensagem de texto. No computador, copie a mensagem e use <b>📋 Colar do WhatsApp</b> no ERP.':'Se a mensagem foi para o WhatsApp, marque como enviado.'}${!navigator.onLine?'<br><span class="note">Sem internet: o WhatsApp manda quando a internet voltar.</span>':''}</p><div class="row" style="justify-content:flex-end"><button id="nN">Ainda não</button><button class="btn-p" id="nY">Sim, enviei</button></div>`);
+  $('#nN').onclick=fecha;$('#nY').onclick=async()=>{for(const x of L)await put('g',x.id,{...x,enviado:true});await put('kv','ultEnvio',new Date().toISOString());await carrega();fecha();toast('Marcado como enviado ✓');badge();vEnviar()}}
+/* ---------- nuvem no GitHub (repositório privado): sincroniza sozinho entre os celulares ---------- */
+const b64d=t=>{try{return decodeURIComponent(escape(atob(String(t).replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/'))))}catch(e){return''}};
+const b64e=t=>btoa(unescape(encodeURIComponent(t)));
+const slug=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+let SINC=false,SINC_T=null;
+function nvStatus(t){const e=$('#nvSt');if(e)e.textContent=t}
+async function nvPinta(){if(!CFG.nuvem){nvStatus('');return}const n=(await all('g')).filter(x=>!x.enviado).length,u=await get('kv','ultSinc');nvStatus(!navigator.onLine?`📵 ${n?n+' esperando':'sem internet'}`:SINC?'☁️ sincronizando…':n?`☁️ ${n} esperando`:u?'☁️ '+new Date(u).toLocaleTimeString('pt-BR').slice(0,5):'☁️')}
+const agendaSinc=(ms=1500)=>{clearTimeout(SINC_T);SINC_T=setTimeout(()=>sincroniza(),ms)};
+async function gh(N,path,op={}){const r=await fetch(`${N.api||'https://api.github.com'}/repos/${N.g}/contents/${path}`,{method:op.method||'GET',cache:'no-store',headers:{'Authorization':'Bearer '+N.t,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(op.body?{'Content-Type':'application/json'}:{})},body:op.body?JSON.stringify(op.body):undefined});
+  if(r.status===404)return null;if(r.status===401||r.status===403)throw new Error('token');if(!r.ok){const e=new Error('gh'+r.status);e.status=r.status;throw e}return r.json()}
+const ghLe=async(N,path)=>{const j=await gh(N,path);return j?{sha:j.sha,dados:JSON.parse(b64d(j.content)||'null')}:{sha:null,dados:null}};
+async function ghGrava(N,path,obj,sha,msg){return gh(N,path,{method:'PUT',body:{message:msg,content:b64e(JSON.stringify(obj)),...(sha?{sha}:{})}})}
+async function sincroniza(manual){if(!CFG.nuvem||SINC)return;if(!navigator.onLine){nvPinta();if(manual)toast('Sem internet: sincroniza sozinho quando voltar');return}
+  SINC=true;nvPinta();const N=CFG.nuvem;try{
+    const lista=(await gh(N,'dados'))||[],shas=(await get('kv','shas'))||{},eu=slug(CFG.quem),local=await all('g'),mp=Object.fromEntries(local.map(x=>[x.id,x]));let novos=0;
+    /* 1) baixa o que mudou nos arquivos (dos outros e o próprio, se outro aparelho gravou) */
+    for(const f of (Array.isArray(lista)?lista:[]).filter(f=>/\.json$/.test(f.name))){if(shas[f.name]===f.sha)continue;const {dados}=await ghLe(N,'dados/'+f.name);
+      for(const x of (dados&&dados.itens)||[]){if(!x||!x.id)continue;const a=mp[x.id];if(a&&(a.atualizado||'')>=(x.atualizado||''))continue;const n={...x,enviado:true,recebido:x.quem!==CFG.quem};await put('g',x.id,n);mp[x.id]=n;if(!a&&!x.del&&x.quem!==CFG.quem)novos++}
+      shas[f.name]=f.sha}
+    /* 2) grava os meus (um arquivo por ano) */
+    const meus=Object.values(mp).filter(x=>(x.quem||CFG.quem)===CFG.quem),pend=meus.filter(x=>!x.enviado);
+    const anos=[...new Set(pend.map(x=>(x.data||x.atualizado||agora().data).slice(0,4)))];
+    for(const ano of anos){const nome=`${eu}-${ano}.json`,doAno=meus.filter(x=>(x.data||x.atualizado||'').slice(0,4)===ano).map(({enviado,recebido,...x})=>x);
+      for(let t=0;t<2;t++){const cur=(Array.isArray(lista)?lista:[]).find(f=>f.name===nome);let sha=shas[nome]===undefined&&cur?cur.sha:(cur?cur.sha:null);
+        try{const r=await ghGrava(N,'dados/'+nome,{app:'grp-gastos',quem:CFG.quem,ano,atualizado:new Date().toISOString(),itens:doAno},t?(await gh(N,'dados/'+nome))?.sha:sha,`${CFG.quem}: ${pend.length} gasto(s)`);shas[nome]=r.content.sha;break}
+        catch(e){if(t||!(e.status===409||e.status===422))throw e}}}
+    for(const x of pend){const a=await get('g',x.id);if(a&&(a.atualizado||'')===(x.atualizado||''))await put('g',x.id,{...a,enviado:true})}
+    /* 3) limites e cartões compartilhados */
+    const cf=await ghLe(N,'config.json'),rc=cf.dados||{};let mud=false;
+    if(rc.lim&&(rc.limAt||'')>(CFG.limAt||'')){CFG.lim=rc.lim;CFG.limAt=rc.limAt;mud=true}if(rc.fat&&(rc.fatAt||'')>(CFG.fatAt||'')){CFG.fat={...CFG.fat,...rc.fat};CFG.fatAt=rc.fatAt;mud=true}if(mud)await salvaCfg();
+    if((CFG.limAt||'')>(rc.limAt||'')||(CFG.fatAt||'')>(rc.fatAt||''))await ghGrava(N,'config.json',{lim:CFG.lim,limAt:CFG.limAt||'',fat:CFG.fat,fatAt:CFG.fatAt||'',por:CFG.quem},cf.sha,`${CFG.quem}: limites/cartões`);
+    await put('kv','shas',shas);await put('kv','ultSinc',new Date().toISOString());await carrega();badge();
+    if(novos&&!['novo','ed','cfg'].includes(VIEW))route();if(novos)toast(`☁️ ${novos} ${novos===1?'gasto novo':'gastos novos'} de ${CFG.pessoas.filter(p=>p!==CFG.quem).join('/')}`);else if(manual)toast('☁️ Sincronizado ✓')}
+  catch(e){if(manual||e.message==='token')toast(e.message==='token'?'A chave (token) do GitHub não vale mais: gere outra':'Não consegui falar com o GitHub agora')}finally{SINC=false;nvPinta()}}
+async function ligaNuvem(txt,repo,token){let g='',t='',api='';const m=String(txt||'').match(/nuvem=([A-Za-z0-9_\-]+)/);if(m){try{const o=JSON.parse(b64d(m[1]));g=o.g;t=o.t;api=o.api||''}catch(e){}}else{g=repo;t=token}
+  g=String(g||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'');t=String(t||'').trim();if(api&&!/^http:\/\/localhost:\d+$/.test(api))api='';
+  if(!/^[\w.-]+\/[\w.-]+$/.test(g)||t.length<20){toast('Repositório ou chave inválidos');return false}
+  const N={g,t,...(api?{api}:{})};try{const r=await fetch(`${api||'https://api.github.com'}/repos/${g}`,{headers:{'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json'}});if(r.status===401||r.status===403){toast('A chave (token) não foi aceita pelo GitHub');return false}if(r.status===404){toast('Repositório não encontrado (confira o nome e se a chave tem acesso a ele)');return false}}catch(e){if(navigator.onLine){toast('Não consegui falar com o GitHub');return false}}
+  CFG.nuvem=N;await salvaCfg();await put('kv','shas',{});toast('☁️ Nuvem ligada');sincroniza(true);return true}
+const linkNuvem=()=>location.origin+location.pathname+'#nuvem='+b64e(JSON.stringify({g:CFG.nuvem.g,t:CFG.nuvem.t,...(CFG.nuvem.api?{api:CFG.nuvem.api}:{})})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function badge(){const n=(await all('g')).filter(x=>!x.enviado).length,a=document.querySelector('nav.tabs a[data-v=enviar] span');if(a)a.innerHTML=n?`📤<b style="position:absolute;top:-2px;left:calc(50% + 6px);line-height:1.5;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 5px">${n}</b>`:'📤'}
+/* configurações */
+function vCfg(){const lst=(k,t)=>`<label>${t} (um por linha)</label><textarea data-l="${k}" rows="${Math.max(3,CFG[k].length+1)}">${h(CFG[k].join('\n'))}</textarea>`;
+  M.innerHTML=`<div class="card"><h1 style="margin-top:0">Configurações</h1><label>Quem usa este celular</label><div class="chips">${CFG.pessoas.map(p=>`<button class="chip ${CFG.quem===p?'on':''}" data-q="${h(p)}">${h(p)}</button>`).join('')}</div>
+   ${lst('pessoas','Pessoas')}${lst('cartoes','Cartões e formas de pagamento')}${lst('carros','Carros')}
+   <label>Categorias (emoji e nome, um por linha)</label><textarea id="cC" rows="${CFG.cats.length+1}">${h(CFG.cats.map(([c,i])=>i+' '+c).join('\n'))}</textarea>
+   <label>Locais por categoria (uma categoria por linha: <i>Supermercado: Condor, Rio Verde, Muffato</i>)</label><textarea id="cLo" rows="${Math.max(3,Object.keys(CFG.locais).length+1)}">${h(Object.entries(CFG.locais).map(([c,L])=>c+': '+L.join(', ')).join('\n'))}</textarea>
+   <h2 style="margin-top:18px">💳 Cartões de crédito</h2><p class="note" style="margin-top:-4px">Dia em que a fatura fecha e dia em que vence (está na fatura).</p>
+   ${CFG.cartoes.filter(ehCartao).map(c=>`<div class="g2" style="align-items:end"><div><label>${h(c)} · fecha dia</label><input data-ff="${h(c)}" inputmode="numeric" value="${h(CFG.fat[c]?.f||'')}" placeholder="Ex.: 28"></div><div><label>vence dia</label><input data-fv="${h(c)}" inputmode="numeric" value="${h(CFG.fat[c]?.v||'')}" placeholder="Ex.: 5"></div></div>${CFG.fat[c]&&+CFG.fat[c].f?`<p class="note" style="margin:4px 0 0">Melhor dia de compra: <b>dia ${CFG.fat[c].f}</b> (no dia do fechamento ou depois, a compra só vence no mês seguinte)</p>`:''}`).join('')}
+   <h2 style="margin-top:18px">🎯 Limite da casa por mês (opcional)</h2><p class="note" style="margin-top:-4px">Um valor só para os dois (${h(CFG.pessoas.join(' + '))}): conta os gastos de todos. Avisa em 80% e quando passar. Quando um muda, o outro recebe junto com os gastos.</p>
+   <div class="g2">${CFG.cats.map(([c,i])=>`<div><label>${i} ${h(c)}</label><input data-lim="${h(c)}" inputmode="decimal" value="${h(CFG.lim[c]?String(CFG.lim[c]).replace('.',','):'')}" placeholder="sem limite"></div>`).join('')}</div>
+   <button class="btn-p btn-big" id="cS" style="margin-top:12px">Salvar</button></div>
+   <div class="card"><h2>Versão ${VERSAO} · ${VDATA}</h2>${NOVIDADES.map(([v,L])=>`<div class="day" style="text-transform:none">${h(v)}</div><ul class="note" style="margin:4px 0 8px;padding-left:18px">${L.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`).join('')}<button class="s" id="cUp" style="width:100%">🔄 Procurar atualização</button></div>
+   <div class="card"><p class="note" style="margin:0">Para usar como aplicativo: no Chrome, toque em ⋮ → <b>Adicionar à tela inicial</b>. Funciona sem internet.</p></div>`;
+  $('#cUp').onclick=procuraAtualizacao;
+  M.querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{CFG.quem=b.dataset.q;await salvaCfg();vCfg();$('#who').textContent=CFG.quem+' ⚙️'});
+  $('#cS').onclick=async()=>{CFG.fat={...CFG.fat};M.querySelectorAll('[data-ff]').forEach(i=>{const c=i.dataset.ff,f=parseInt(i.value)||0,v=parseInt(M.querySelector(`[data-fv="${CSS.escape(c)}"]`).value)||0;CFG.fat[c]={f:Math.min(31,f),v:Math.min(31,v)}});
+    const lo={};$('#cLo').value.split('\n').forEach(l=>{const i=l.indexOf(':');if(i>0){const c=l.slice(0,i).trim(),L=l.slice(i+1).split(',').map(x=>x.trim()).filter(Boolean);if(c&&L.length)lo[c]=L}});CFG.locais=lo;
+    const limA=JSON.stringify(CFG.lim||{}),fatA=JSON.stringify(CFG.fat||{});CFG.lim={};M.querySelectorAll('[data-lim]').forEach(i=>{const v=num(i.value);if(v>0)CFG.lim[i.dataset.lim]=v});if(JSON.stringify(CFG.lim)!==limA)CFG.limAt=new Date().toISOString();if(JSON.stringify(CFG.fat)!==fatA)CFG.fatAt=new Date().toISOString();M.querySelectorAll('[data-l]').forEach(t=>{const L=t.value.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length)CFG[t.dataset.l]=L});
+    const C=$('#cC').value.split('\n').map(x=>x.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}]*)\s*(.+)$/u);return m?[m[2].trim(),m[1]]:[l,'•']});if(C.length)CFG.cats=C;
+    if(!CFG.pessoas.includes(CFG.quem))CFG.quem=CFG.pessoas[0];await salvaCfg();toast('Salvo ✓');location.hash='novo'}}
+$('#who').onclick=()=>{location.hash='cfg'};
+/* ---------- atualizações ---------- */
+let REG=null,recarregando=false;
+function avisoNova(){if($('#upBar'))return;const d=document.createElement('div');d.id='upBar';d.style.cssText='position:fixed;left:10px;right:10px;top:62px;z-index:25;background:#14201b;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px #0004';
+  d.innerHTML='<span style="flex:1">🔄 <b>Versão nova do app disponível.</b> Seus gastos continuam guardados.</span><button class="s btn-p" id="upGo">Atualizar</button>';document.body.appendChild(d);$('#upGo').onclick=()=>{recarregando=true;location.reload()}}
+async function procuraAtualizacao(){if(!REG){toast('Atualização automática só no app instalado (GitHub)');return}toast('Procurando…');try{await REG.update()}catch(e){}setTimeout(()=>{if(!$('#upBar'))toast(`Você já está na versão mais nova (${VERSAO})`)},2500)}
+function registraSW(){if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;const tinha=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(r=>{REG=r;r.update().catch(()=>{});r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='activated'&&tinha)avisoNova()})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha&&!recarregando)avisoNova()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&REG)REG.update().catch(()=>{})})}
+async function mostraNovidades(){const v=await get('kv','versaoVista');await put('kv','versaoVista',VERSAO);if(!v||v===VERSAO)return;const cmp=(a,b)=>{const A=a.split('.').map(Number),B=b.split('.').map(Number);for(let i=0;i<Math.max(A.length,B.length);i++){if((A[i]||0)!==(B[i]||0))return(A[i]||0)-(B[i]||0)}return 0};const N=NOVIDADES.filter(([x])=>cmp(x.split(' ')[0],v)>0);
+  dlg(`<h2>✨ App atualizado para a versão ${VERSAO}</h2>${N.map(([x,L])=>`<div class="day" style="text-transform:none">${h(x)}</div><ul style="margin:4px 0 8px;padding-left:18px">${L.map(i=>`<li>${h(i)}</li>`).join('')}</ul>`).join('')}<p class="note">Seus gastos continuam todos aqui.</p><button class="btn-p btn-big" id="nvOk">Entendi</button>`);$('#nvOk').onclick=fecha}
+(async()=>{try{await abre()}catch(e){M.innerHTML='<div class="card"><p class="bad">Este navegador não deixou guardar os gastos. Use o Chrome.</p></div>';return}await carrega();route();badge();
+  registraSW();mostraNovidades();if(location.hash==='#receber')route();
+  nvPinta();sincroniza();addEventListener('online',()=>sincroniza());addEventListener('offline',nvPinta);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincroniza()});setInterval(()=>{if(document.visibilityState==='visible')sincroniza()},60000);
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(r=>put('kv','persist',!!r)).catch(()=>{})})();
+}
+</script>
+</body>
+</html>
